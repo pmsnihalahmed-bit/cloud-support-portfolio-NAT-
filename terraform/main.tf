@@ -55,12 +55,6 @@ resource "aws_security_group" "nat_sg" {
   name   = "nat-instance-sg"
   vpc_id = aws_vpc.main.id
 
-  ingress {
-    from_port    = 22
-    to_port      = 22
-    protocol      = "tcp"
-    cidr_blocks = ["106.219.125.163/32"]
-  }
 
   ingress {
     from_port   = 0
@@ -143,6 +137,7 @@ resource "aws_route" "private_nat" {
 resource "aws_eip" "nat_eip" {
   domain = "vpc"
 
+
   tags = { Name = "nat-eip" }
 }
 
@@ -153,36 +148,71 @@ resource "aws_eip_association" "nat_eip" {
 
 resource "aws_security_group" "pvt_sg" {
 
-name = "pvt-sg" 
-vpc_id = aws_vpc.main.id
+  name   = "pvt-sg"
+  vpc_id = aws_vpc.main.id
 
-ingress { 
-to_port = 22
-from_port = 22
-protocol = "tcp"
-security_groups = [aws_security_group.nat_sg.id]
-}
+  ingress {
+    to_port         = 22
+    from_port       = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion_sg.id]
+  }
 
-egress {
-to_port = 0
-from_port = 0
-protocol = "-1"
-cidr_blocks = ["0.0.0.0/0"]
-}
+  egress {
+    to_port     = 0
+    from_port   = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 
-tags = { Name = "pvt-sg"
-}
+  tags = { Name = "pvt-sg"
+  }
 }
 resource "aws_instance" "pvt_compute" {
-ami = data.aws_ami.amazon_linux.id
-instance_type = "t3.micro"
-subnet_id = aws_subnet.private.id
-associate_public_ip_address = false
+  ami                         = data.aws_ami.amazon_linux.id
+  instance_type               = "t3.micro"
+  subnet_id                   = aws_subnet.private.id
+  associate_public_ip_address = false
 
-vpc_security_group_ids = [ aws_security_group.pvt_sg.id ]
+  vpc_security_group_ids = [aws_security_group.pvt_sg.id]
 
-key_name = aws_key_pair.project1-nat.key_name
+  key_name = aws_key_pair.project1-nat.key_name
 
-tags = { Name = "private-compute" }
+  tags = { Name = "private-compute" }
 }
 
+resource "aws_security_group" "bastion_sg" {
+
+  name   = "bastion-sg"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    to_port     = 22
+    from_port   = 22
+    protocol    = "tcp"
+    cidr_blocks = ["${var.admin-ip}/32"]
+  }
+
+  egress {
+    to_port     = 0
+    from_port   = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = { Name = "bastion-sg"
+  }
+}
+
+resource "aws_instance" "bastion-host" {
+  ami                         = data.aws_ami.amazon_linux.id
+  instance_type               = "t3.micro"
+  subnet_id                   = aws_subnet.public.id
+  associate_public_ip_address = true
+
+  vpc_security_group_ids = [aws_security_group.bastion_sg.id]
+
+  key_name = aws_key_pair.project1-nat.key_name
+
+  tags = { Name = "bastion-host" }
+}
