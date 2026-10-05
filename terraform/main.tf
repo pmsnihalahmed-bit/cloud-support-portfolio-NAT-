@@ -55,7 +55,6 @@ resource "aws_security_group" "nat_sg" {
   name   = "nat-instance-sg"
   vpc_id = aws_vpc.main.id
 
-
   ingress {
     from_port   = 0
     to_port     = 0
@@ -190,7 +189,7 @@ resource "aws_security_group" "bastion_sg" {
     to_port     = 22
     from_port   = 22
     protocol    = "tcp"
-    cidr_blocks = ["${var.admin-ip}/32"]
+    cidr_blocks = [local.my_public_ip]
   }
 
   egress {
@@ -215,4 +214,12 @@ resource "aws_instance" "bastion-host" {
   key_name = aws_key_pair.project1-nat.key_name
 
   tags = { Name = "bastion-host" }
+}
+
+data "http" "my_ip" {
+  url = "https://checkip.amazonaws.com/"
+}
+
+locals {
+  my_public_ip = "${chomp(data.http.my_ip.response_body)}/32"
 }
