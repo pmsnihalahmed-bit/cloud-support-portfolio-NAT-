@@ -1,5 +1,3 @@
-This README should present the project as a **Cloud Support / AWS Networking project**, not just a Terraform deployment. It documents the architecture, networking decisions, security boundaries, implementation, and validation results.
-
 # AWS NAT Instance & Bastion Host Architecture
 
 A hands-on AWS networking project demonstrating how to build a secure VPC environment with public and private subnets, a Linux-based NAT instance, and a bastion host for controlled SSH access.
@@ -336,18 +334,9 @@ Through this project, I gained practical experience with:
 - Terraform resource management and infrastructure provisioning.
 - Validating network connectivity using Linux commands.
 
-## Future Improvements
-
-- Implement controlled failure scenarios for network troubleshooting.
-- Diagnose routing, IP forwarding, NAT and DNS failures.
-- Document root-cause analysis and recovery procedures.
-- Improve Terraform modularity and resource organization.
-- Automate NAT configuration using cloud-init or user data.
-- Explore AWS Systems Manager Session Manager for administrative access.
-
 ## Author
 
-**Nihal**
+**Nihal Ahmed PMS**
 
 Cloud Infrastructure and DevOps Learner
 
