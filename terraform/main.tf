@@ -61,6 +61,12 @@ resource "aws_security_group" "nat_sg" {
     protocol    = "-1"
     cidr_blocks = ["10.0.2.0/24"]
   }
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion_sg.id]
+  }
 
   egress {
     from_port   = 0
@@ -88,7 +94,7 @@ data "aws_ami" "amazon_linux" {
 }
 resource "aws_key_pair" "project1-nat" {
   key_name   = "project1-nat"
-  public_key = file("~/.ssh/project1-nat.pub")
+  public_key = file(pathexpand(var.public_key_path))
 
   tags = { Name = "project1-nat" }
 }
@@ -114,9 +120,9 @@ resource "aws_instance" "nat_instance" {
 
               IFACE=$(ip -o -4 route show to default | awk '{print $5}')
 
-              iptables -t nat -A POSTROUTING -o $IFACE -j MASQUERADE
-
               dnf install -y iptables-services
+
+              iptables -t nat -A POSTROUTING -o $IFACE -j MASQUERADE
 
               iptables-save > /etc/sysconfig/iptables
 
